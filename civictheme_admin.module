@@ -8,12 +8,24 @@
 declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Theme\ActiveTheme;
 
 /**
  * Implements hook_form_BASE_FORM_ID_alter().
  */
 function civictheme_admin_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
-  // @see https://www.drupal.org/project/drupal/issues/3184667
+  if (!civictheme_admin_is_claro_theme(\Drupal::service('theme.manager')->getActiveTheme())) {
+    return;
+  }
+
+  // @see https://www.drupal.org/project/drupal/issues/3458714
   // @see https://www.drupal.org/project/drupal/issues/3332416
   $form['#attached']['library'][] = 'civictheme_admin/claro-node-form-overrides';
+}
+
+/**
+ * Checks whether the active theme is Claro or a Claro-based theme.
+ */
+function civictheme_admin_is_claro_theme(ActiveTheme $active_theme): bool {
+  return $active_theme->getName() === 'claro' || isset($active_theme->getBaseThemeExtensions()['claro']);
 }
